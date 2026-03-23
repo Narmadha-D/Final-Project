@@ -1,0 +1,152 @@
+<?php
+include 'config.php';
+
+$services_query = "SELECT DISTINCT service_type FROM providers ORDER BY service_type";
+$services_result = $conn->query($services_query);
+
+$service_icons = [
+    'Plumbing' => 'fa-wrench',
+    'Electrician' => 'fa-lightbulb',
+    'AC Repair' => 'fa-snowflake',
+    'Home Cleaning' => 'fa-broom',
+    'Beauty Service' => 'fa-spa',
+    'Car Repair' => 'fa-car',
+    'Computer Repair' => 'fa-laptop',
+    'Laundry Service' => 'fa-shirt',
+    'Painting Service' => 'fa-paint-brush',
+    'Gardening Service' => 'fa-leaf',
+    'Carpenter Service' => 'fa-hammer',
+    'Mobile Repair' => 'fa-mobile-alt',
+    'Appliance Repair' => 'fa-tools',
+    'CCTV Installation' => 'fa-camera',
+    'Water Tank Cleaning' => 'fa-water',
+    'Pet Care Service' => 'fa-paw',
+    'Fitness Trainer' => 'fa-dumbbell',
+    'Photography Service' => 'fa-camera-retro',
+    'Interior Design Service' => 'fa-couch',
+    'Pest Control Service' => 'fa-bug'
+];
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Services - Vellore Service Finder</title>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/home.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- HEADER -->
+    <header class="header">
+        <div class="header-container">
+            <a href="index.php" class="logo">
+                <i class="fas fa-tools"></i>
+                Vellore Service Finder
+            </a>
+            <nav>
+                <ul class="nav-menu">
+                    <li><a href="index.php">Home</a></li>
+                    <li><a href="services.php">Services</a></li>
+                    <li><a href="contact.php">Contact</a></li>
+                    <?php if(isset($_SESSION['customer_id'])): ?>
+                        <li><a href="customer/dashboard.php">My Bookings</a></li>
+                        <li><a href="logout.php" class="btn-login" style="padding: 8px 15px;">Logout</a></li>
+                    <?php elseif(isset($_SESSION['provider_id'])): ?>
+                        <li><a href="provider/dashboard.php">My Jobs</a></li>
+                        <li><a href="logout.php" class="btn-login" style="padding: 8px 15px;">Logout</a></li>
+                    <?php elseif(isset($_SESSION['admin_id'])): ?>
+                        <li><a href="admin/dashboard.php">Admin Panel</a></li>
+                        <li><a href="logout.php" class="btn-login" style="padding: 8px 15px;">Logout</a></li>
+                    <?php else: ?>
+                        <li><a href="login-customer.php" class="btn-login">Login</a></li>
+                        <li><a href="register-customer.php" class="btn-register">Register</a></li>
+                    <?php endif; ?>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <div class="content">
+        <div class="container">
+            <!-- PAGE HEADER -->
+            <div class="page-header">
+                <h1>All Services</h1>
+                <p><b>Browse all available services and find the perfect provider for your needs</b></p>
+            </div>
+
+            <!-- SERVICES GRID -->
+            <div class="services-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin: 20px 0;">
+                <?php
+                if($services_result->num_rows > 0):
+                    while($service = $services_result->fetch_assoc()):
+                        $icon = $service_icons[$service['service_type']] ?? 'fa-star';
+                ?>
+                        <a href="search.php?service=<?php echo urlencode($service['service_type']); ?>" class="service-card">
+                            <div class="service-icon">
+                                <i class="fas <?php echo $icon; ?>"></i>
+                            </div>
+                            <h3><?php echo $service['service_type']; ?></h3>
+                            <span class="arrow"><i class="fas fa-arrow-right"></i></span>
+                        </a>
+                <?php 
+                    endwhile;
+                endif;
+                ?>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4><b>About Us</b></h4>
+                    <p><b>Vellore Service Finder connects you with trusted local service providers.</b></p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="index.php">Home</a></li>
+                        <li><a href="services.php">Services</a></li>
+                        <li><a href="contact.php">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Contact</h4>
+                    <p>Email: info@velloreservices.com</p>
+                    <p>Phone: +91-9876-543-210</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; <b>2026 Vellore Service Finder. All rights reserved.</b></p>
+            </div>
+        </div>
+    </footer>
+
+    <style>
+        .page-header {
+            text-align: center;
+            padding: 40px 0;
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+            color: var(--text-dark);
+        }
+
+        .page-header p {
+            font-size: 16px;
+            color: var(--text-light);
+        }
+    </style>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
